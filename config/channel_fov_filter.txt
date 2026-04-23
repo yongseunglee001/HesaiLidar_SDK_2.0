@@ -1,3 +1,65 @@
-# 每行冒号左边是通道号，冒号右边是多个配置范围(需要过滤的角度范围，闭区间)，每个范围用分号分割，支持多个配置 如下：
-# 0: [10, 20] ; [30,40]
-# 1: [5,10] 
+# Hesai Pandar XT32 per-channel FOV filter.
+#
+# Syntax (HesaiLidar_SDK_2.0/config/channel_fov_filter.txt):
+#   <channel>: [az_start, az_end] ; [az_start, az_end] ; ...
+# Each bracketed pair is an azimuth range (degrees, closed) whose points
+# are DISCARDED for that channel. [0, 360] effectively disables the
+# whole channel.
+#
+# *** CRITICAL: channel index is 0-BASED in the driver. ***
+# The PandarXT_Angle Correction File.csv numbers channels 1..32 with
+# elevations +15°..-16°, but UdpParser/src/udp4_3_parser.cc iterates
+# channel_index=0..laser_num-1 and passes that to IsChannelFovFilter.
+# So "filter line N" disables the CSV's channel (N+1).
+#
+#   driver_idx  CSV_ch  Elevation
+#   0           1       +15°   (topmost beam)
+#   ...
+#   14          15       +1°   (kept)
+#   15          16        0°   (kept — horizontal / mount plane)
+#   16          17       -1°   (kept)
+#   ...
+#   31          32      -16°   (bottommost beam)
+#
+# Keep only the three channels bracketing the mount axis (driver_idx
+# 14/15/16). Everything else filtered with [0,360]. Verified path is
+# live: single-channel test (driver_idx 0 only) produced width=4000
+# (= exactly one XT32 ring at 10Hz/600rpm) on /hesai_points.
+#
+# On the three kept channels, additionally discard azimuths within
+# ±15° of the sensor native +X axis (azimuth 0°). The native +X points
+# to the robot's right after the urdf hesai_joint yaw=-π/2 flip — this
+# sector covers the side-facing region we don't want returns from.
+# The wrap at 0° forces two ranges per channel: [345,360] and [0,15].
+0:  [0, 360]
+1:  [0, 360]
+2:  [0, 360]
+3:  [0, 360]
+4:  [0, 360]
+5:  [0, 360]
+6:  [0, 360]
+7:  [0, 360]
+8:  [0, 360]
+9:  [0, 360]
+10: [0, 360]
+11: [0, 360]
+12: [0, 360]
+13: [0, 360]
+14: [345, 360] ; [0, 15]
+15: [345, 360] ; [0, 15]
+16: [345, 360] ; [0, 15]
+17: [0, 360]
+18: [0, 360]
+19: [0, 360]
+20: [0, 360]
+21: [0, 360]
+22: [0, 360]
+23: [0, 360]
+24: [0, 360]
+25: [0, 360]
+26: [0, 360]
+27: [0, 360]
+28: [0, 360]
+29: [0, 360]
+30: [0, 360]
+31: [0, 360]
